@@ -1,0 +1,21 @@
+services:
+  calculator:
+    build: ./services/calculator
+    # internal only: not published to the host, reached by the gateway over the compose network
+    expose:
+      - "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  gateway:
+    build: ./services/gateway
+    ports:
+      - "8080:8000"
+    environment:
+      CALCULATOR_URL: http://calculator:8000
+    depends_on:
+      calculator:
+        condition: service_healthy
